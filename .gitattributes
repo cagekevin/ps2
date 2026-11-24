@@ -1,0 +1,9 @@
+# 文本文件统一 LF。
+#
+# Windows 上的写盘工具可能把整篇文件的行尾改成 CRLF，导致 `git diff` 显示整文件改写、
+# blame 断掉、review 被淹没。这一行让 git 在 diff 与提交时把文本归一成 LF：
+# 仓库里永远存 LF，CRLF 只可能短暂出现在工作区（下次 checkout 即恢复）。
+#
+# 二进制文件由 `text=auto` 自动判为非文本，不受影响。
+# 引入背景与验证见 docs/review/REVIEW-2026-11-21.md。
+* text=auto eol=lf

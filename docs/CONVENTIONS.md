@@ -221,7 +221,7 @@ src/
 │  ├─ dlss/       外部神经渲染引擎域：运行时探测 / 参数拼装 / 输出定位
 │  ├─ cut/        抠图域：模型探测（两条候选）/ spawn Python 推理脚本
 │  ├─ temp/       临时目录（唯一出口 `prepareTemp(domain)` / `cleanupTemp(dir)`）
-│  ├─ ps/         PS 原子能力（init/capability/capabilities/layer/style/font/text/common-use/rename/env/diag/raw）
+│  ├─ ps/         PS 原子能力（init/capability/capabilities/dir/layer/style/font/text/common-use/rename/env/diag/raw）
 │  ├─ env/        版本、设备、环境
 │  ├─ serial/     按 key 串行（读改写队列）
 │  └─ logger/     日志
