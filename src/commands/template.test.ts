@@ -11,6 +11,10 @@ import { placeTemplate } from './template';
 
 const h = vi.hoisted(() => ({ applied: [] as Record<string, unknown>[] }));
 
+vi.mock('../core/ps/dir', () => ({
+  openPath: vi.fn()
+}));
+
 vi.mock('../core/ps/template', () => ({
   addTemplate: vi.fn(),
   applyTemplate: (payload: Record<string, unknown>) => {
@@ -18,8 +22,7 @@ vi.mock('../core/ps/template', () => ({
     return Promise.resolve({ status: 'ok' as const, value: undefined });
   },
   openSource: vi.fn(),
-  rebuildThumb: vi.fn(),
-  openLibraryDir: vi.fn()
+  rebuildThumb: vi.fn()
 }));
 
 /* 索引里「磁盘主干 file」与「显示名 name」故意不同，才能验出发错字段 */

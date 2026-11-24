@@ -54,6 +54,7 @@ import {
   type FlipDirection,
   type OptimizeOptions
 } from '../core/ps/common-use';
+import { openPath } from '../core/ps/dir';
 import { setTool } from '../core/ps/style';
 import { dirnameOf } from '../core/storage';
 import { COMMON_USE_SEED, decodePsdList } from '../domain/common-use';
@@ -211,6 +212,23 @@ async function withExportSubdir(
   return ok({ ...config, path: resolved.value });
 }
 
+/**
+ * 把「导出成功后自动打开所在目录」从交给 jsx 的配置里摘出来：
+ * 给 jsx 的那份**恒 `false`**，原值交回命令层决定要不要用明确路径补开。
+ *
+ * 为什么恒关：`cy_ExportImage`（`jsx/vendor.jsx:2000`）与 `cy_BatchExportLayer` /
+ * `cy_BatchExportSecondLayer`（`:2175` / `:2240`）在结尾调 `cy_openDirectory`，
+ * 而它**先无条件读 `app.activeDocument.path`**（`:2137`），未保存文档必弹
+ * 「请先保存文件后使用」并 `return`，传进去的路径根本用不上（`:2142`）。
+ * 关掉这一路，改由 `openPath` 开 `withExportSubdir` 已经算好的目录。
+ */
+function splitAutoOpen(config: Record<string, unknown>): {
+  config: Record<string, unknown>;
+  autoOpen: boolean;
+} {
+  return { config: { ...config, autoOpenFolder: false }, autoOpen: config.autoOpenFolder === true };
+}
+
 
 
 /** 嵌入图片：`bLink2` / `bDelete` 从设置取，`path` 恒空（官方不弹选图） */
@@ -336,22 +354,28 @@ export function customBuildTransform(params: CustomTransformParams): Promise<Res
 
 /* ---------------- v2：导出（3） ---------------- */
 
-/** 导出当前图片：整块配置 + 落盘目录解析（`withExportSubdir`） */
+/** 导出当前图片：整块配置 + 落盘目录解析（`withExportSubdir`），成功后按开关补开目录 */
 export async function exportImage(): Promise<Result<void>> {
-  const config = await withExportSubdir(exportConfig());
+  const { config: forJsx, autoOpen } = splitAutoOpen(exportConfig());
+  const config = await withExportSubdir(forJsx);
   if (config.status === 'error') return config;
 
   loading.show(MSG.common.progressExport);
   const exported = await exportImageJsx(config.value);
   loading.hide();
-  return exported;
+  if (exported.status === 'error' || !autoOpen) return exported;
+  return openPath(String(config.value.path));
 }
 
 /** 批量导出图层：`level` 1 一级 / 2 二级，配置与单张导出同一块 */
 export async function exportLayers(level: 1 | 2): Promise<Result<void>> {
-  const config = await withExportSubdir(exportConfig());
+  const { config: forJsx, autoOpen } = splitAutoOpen(exportConfig());
+  const config = await withExportSubdir(forJsx);
   if (config.status === 'error') return config;
-  return exportLayersJsx(level, config.value);
+
+  const exported = await exportLayersJsx(level, config.value);
+  if (exported.status === 'error' || !autoOpen) return exported;
+  return openPath(String(config.value.path));
 }
 
 /**
@@ -379,17 +403,18 @@ export async function exportPsdFiles(files: readonly string[]): Promise<Result<v
    *
    * 基目录取**该文件所在的目录**（官方这里是 `path: ''` + `pathType: 2`，即每份落到它自己
    * 所在的位置），再交给 `withExportSubdir` 拼「名字 / PNG」那一段。
+   *
+   * `splitAutoOpen` 的 `autoOpen` **故意不用**：官方每份 PSD 落各自目录
+   * （`app.v4.js:36974-36978` 的 `autoOpenFolder=false`），补打开会连弹 N 个文件夹，
+   * 是灾难不是功能。这里只要它「给 jsx 的那份恒关」这一半。
    */
-  const base = exportConfig();
+  const { config: base } = splitAutoOpen(exportConfig());
 
   for (const [index, file] of files.entries()) {
     /* 官方文案是「正在导出...」（A-5：进度写「当前/总数」，官方写反了） */
     loading.show(`正在导出：${index + 1}/${files.length}`);
 
-    const config = await withExportSubdir(
-      { ...base, autoOpenFolder: false },
-      dirnameOf(file)
-    );
+    const config = await withExportSubdir(base, dirnameOf(file));
     if (config.status === 'error') {
       loading.hide();
       return config;

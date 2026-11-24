@@ -548,8 +548,13 @@ export const CAP = {
     parse: lenientVoid(MSG.template.openFailed)
   },
 
-  /** 在系统文件管理器里打开**指定**目录（`cy_openDirectory` 只能开当前文件目录，不是一件事） */
-  templateOpenDir: {
+  /**
+   * 在系统文件管理器里打开**指定**目录（吃路径，未保存文档也能开）。
+   *
+   * 不是 `cy_openDirectory`：那个无参、且**先无条件读 `app.activeDocument.path`**，
+   * 未保存文档必弹「请先保存文件后使用」——「打开当前文档目录」与「打开我算好的目录」是两件事。
+   */
+  openPath: {
     fn: 'Fs_openFolder', gate: 'vendor', channel: 'direct', timeout: WRITE_TIMEOUT,
     parse: lenientVoid(MSG.template.openDirFailed)
   },

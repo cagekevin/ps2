@@ -159,7 +159,7 @@ export const MSG = {
     thumbFailed: '更新预览图失败',
     useFailed: '应用模板失败',
     openFailed: '打开模板失败',
-    openDirFailed: '打开库目录失败',
+    openDirFailed: '打开目录失败',
 
     /* 空态 */
     /* 指向**界面上真实存在的位置**：存入口是右下角一个纯图标按钮（没有文字），

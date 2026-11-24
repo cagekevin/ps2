@@ -8,7 +8,8 @@
  */
 
 import { log } from '../core/logger';
-import { addTemplate, applyTemplate, openLibraryDir as openLibraryDirJsx, openSource, rebuildThumb } from '../core/ps/template';
+import { openPath } from '../core/ps/dir';
+import { addTemplate, applyTemplate, openSource, rebuildThumb } from '../core/ps/template';
 import {
   addFolder,
   addItem,
@@ -172,7 +173,7 @@ export function deleteFolder(id: string): Promise<Result<TemplateIndex>> {
 
 /** 在系统里打开库目录（用户备份 / 迁移的唯一入口） */
 export async function openLibraryDir(): Promise<Result<void>> {
-  const opened = await openLibraryDirJsx(templateLibraryAbsDir());
+  const opened = await openPath(templateLibraryAbsDir());
   if (opened.status !== 'error') await reportReadme();
   return opened;
 }

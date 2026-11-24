@@ -1,7 +1,7 @@
 /**
  * 模板库的 PS 能力（薄函数）。
  *
- * **这里没有一行 jsx**：五个动作全是 `jsx/vendor.jsx` 里原版面板天天在跑的函数，
+ * **这里没有一行 jsx**：四个动作全是 `jsx/vendor.jsx` 里原版面板天天在跑的函数，
  * 我们只往 `capabilities.ts` 加表行、按名字调（`callCapability`）。
  * 函数体在 `jsx/vendor.jsx`（官方 jsxbin 的解码源码）里，调用只看名字；名字错了 `funcMissing`
  * 会报 `PS_UNREADY` + `detail: fn:ps_mbAddPsd`，不会静默。
@@ -75,9 +75,4 @@ export function applyTemplate(payload: TemplateUsePayload): Promise<Result<void>
 /** 把库里的源 PSD 当新文档打开，给用户直接改 */
 export function openSource(file: string): Promise<Result<void>> {
   return callCapability(CAP.templateOpen, [file]);
-}
-
-/** 在系统文件管理器里打开库目录 */
-export function openLibraryDir(path: string): Promise<Result<void>> {
-  return callCapability(CAP.templateOpenDir, [path]);
 }
