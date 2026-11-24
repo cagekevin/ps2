@@ -1,5 +1,5 @@
 /**
- * 批量文字（新建 / 改字）的纯逻辑：一行 = 一层的转义、改动比对、新建字号序列。
+ * 批量文字（新建 / 改字）的纯逻辑：一行 = 一层的转义、改动比对、新建字号。
  *
  * 是什么：`jsx/main.jsx` 三个 `mm_text_*` 的数据形状，以及全部不碰 PS 的计算。
  * 谁在用：`commands/text-batch`（编排）、`features/font-panel` 的弹窗（渲染）。
@@ -20,10 +20,7 @@ import { failWithDetail, ok, type Result } from '../types/result';
 /** 层内换行的占位符。不用 `↵`(U+21B5)：两者字形接近，混用会出现「看着一样但比对不上」 */
 export const LAYER_BREAK = '\u23CE';
 
-/** 首末字号比：新建排版只有这一个常量（要更平改 0.6、更陡改 0.4），不再引第二套层级表 */
-export const SIZE_RATIO = 0.5;
-
-/** 字号下限：字号再小 PS 里就看不见了，兜住 */
+/** 字号下限：字号再小 PS 里就看不见了，兜住（设置的正常值远高于它） */
 export const MIN_SIZE = 6;
 
 /**
@@ -129,21 +126,14 @@ export function parseCreateLines(raw: string): string[] {
 }
 
 /**
- * 新建的字号序列：首行 `base`，末行 `base × SIZE_RATIO`，中间等比。
+ * 新建文字的字号：**整批同一个值**，与行数无关。
  *
- * 行数只决定步长，落差恒为 2:1 —— 所以 3 行和 20 行都成立，不会出现「第 7 行开始全是同一个字号」。
+ * 入参是字体面板层级第 1 档（读路径已归一成正常数字），这里只兜下限与一位小数；
+ * 非数字/无穷按 0 处理落到下限，不拦流程——层建不出来比字号是 6 更糟。
  */
-export function createSizes(count: number, base: number): number[] {
-  if (count <= 0 || !Number.isFinite(base) || base <= 0) return [];
-  const first = Math.max(MIN_SIZE, round1(base));
-  if (count === 1) return [first];
-
-  const step = Math.pow(SIZE_RATIO, 1 / (count - 1));
-  const sizes: number[] = [];
-  for (let index = 0; index < count; index += 1) {
-    sizes.push(Math.max(MIN_SIZE, round1(base * Math.pow(step, index))));
-  }
-  return sizes;
+export function createSize(base: number): number {
+  const safe = Number.isFinite(base) ? base : 0;
+  return Math.max(MIN_SIZE, round1(safe));
 }
 
 function round1(value: number): number {

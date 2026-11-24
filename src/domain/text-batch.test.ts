@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildPatches,
-  createSizes,
+  createSize,
   decodeDraft,
   decodeLayers,
   encodeLayers,
@@ -99,33 +99,22 @@ describe('buildPatches', () => {
   });
 });
 
-describe('createSizes', () => {
-  it('三行：首行 92、末行 46、中间等比', () => {
-    expect(createSizes(3, 92)).toEqual([92, 65.1, 46]);
+describe('createSize', () => {
+  it('原样取设置的层级第 1 档', () => {
+    expect(createSize(92)).toBe(92);
+    expect(createSize(48)).toBe(48);
   });
 
-  it('六行：仍然首 92 末 46', () => {
-    const sizes = createSizes(6, 92);
-    expect(sizes[0]).toBe(92);
-    expect(sizes[sizes.length - 1]).toBe(46);
+  it('只留一位小数', () => {
+    expect(createSize(89.96)).toBe(90);
+    expect(createSize(12.34)).toBe(12.3);
   });
 
-  it('二十行：单调递减，末行仍是 46（不会第 7 行开始全一样）', () => {
-    const sizes = createSizes(20, 92);
-    expect(sizes).toHaveLength(20);
-    expect(sizes[sizes.length - 1]).toBe(46);
-    for (let index = 1; index < sizes.length; index += 1) {
-      expect(sizes[index]).toBeLessThan(sizes[index - 1] ?? 0);
-    }
-  });
-
-  it('单行与零行', () => {
-    expect(createSizes(1, 92)).toEqual([92]);
-    expect(createSizes(0, 92)).toEqual([]);
-  });
-
-  it('字号极小也不低于下限', () => {
-    expect(createSizes(4, 8).every((size) => size >= MIN_SIZE)).toBe(true);
+  it('低于下限按下限，非数字也不低于下限', () => {
+    expect(createSize(2)).toBe(MIN_SIZE);
+    expect(createSize(0)).toBe(MIN_SIZE);
+    expect(createSize(Number.NaN)).toBe(MIN_SIZE);
+    expect(createSize(Number.POSITIVE_INFINITY)).toBe(MIN_SIZE);
   });
 });
 

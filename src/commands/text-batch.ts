@@ -1,7 +1,7 @@
 /**
  * 批量文字（新建 / 改字）命令层：三条。
  *
- * 只做编排：读 → domain 解码；改 → domain 比对出 patch；建 → domain 算字号序列。
+ * 只做编排：读 → domain 解码；改 → domain 比对出 patch；建 → domain 算字号。
  * 三条硬规则同其它命令（`CONVENTIONS` §9）：不碰 DOM、不弹 toast、只返回 `Result<T>`。
  *
  * 「一行 = 一层」的换算、留空 = 不改、改动比对全在 `domain/text-batch`，
@@ -12,7 +12,7 @@ import { readTextLayers, writeTextLayers, createTextLayers } from '../core/ps/te
 import type { TextScope } from '../core/ps/text-batch';
 import {
   buildPatches,
-  createSizes,
+  createSize,
   decodeLayers,
   DEFAULT_CREATE_ALIGN,
   DEFAULT_CREATE_FONT,
@@ -84,10 +84,9 @@ export async function writeDraft(
 }
 
 /**
- * 新建：每行一层。
+ * 新建：每行一层，**每层同一个字号**（字号 = 层级第 1 档）。
  *
- * 字号序列由 `createSizes` 按「首行 = 层级第 1 档、末行 ×0.5」算好一起传下去，
- * jsx 只负责建层和摆放（不重复算第二份公式）。
+ * 字号由 `createSize` 算好传下去，jsx 只负责建层、摆字与行距（不重复算第二份公式）。
  */
 export async function createTexts(
   raw: string,
@@ -96,12 +95,9 @@ export async function createTexts(
   const lines = parseCreateLines(raw);
   if (!lines.length) return fail('VALIDATION', MSG.textBatch.emptyDraft);
 
-  const sizes = createSizes(lines.length, baseSize);
-  if (!sizes.length) return fail('VALIDATION', MSG.textBatch.emptyDraft);
-
   const created = await createTextLayers({
     lines,
-    sizes,
+    size: createSize(baseSize),
     font: { ...DEFAULT_CREATE_FONT },
     align: DEFAULT_CREATE_ALIGN
   });

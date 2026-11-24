@@ -527,7 +527,7 @@ function mm_text_newLayer(parent, kind, content, font, report) {
  *
  * 落点：**第一层不设坐标**，用 PS 新建文字层的默认位置（用户实测：拖入图片就落在视图正中，
  * 新建文字同理）；后面的层相对第一层按字号往下排。这样不用去猜「视图中心」怎么算。
- * 字号序列由前端算好传进来（`domain/text-batch.createSizes`），jsx 不再算第二份公式。
+ * 字号由前端算好传进来（`domain/text-batch.createSize`，整批一个值），jsx 不再算第二份公式。
  */
 function mm_text_doCreate() {
 	var cfg = $.global.__mm_textCreate;
@@ -539,15 +539,15 @@ function mm_text_doCreate() {
 	for (var i = 0; i < cfg.lines.length; i++) {
 		var layer = mm_text_newLayer(doc, TextType.POINTTEXT, cfg.lines[i], cfg.font && cfg.font.hjm, report);
 		var item = layer.textItem;
-		item.size = UnitValue(cfg.sizes[i], "pt");
+		item.size = UnitValue(cfg.size, "pt");
 		item.justification = mm_text_justification(cfg.align);
 
 		if (i === 0) {
 			startX = item.position[0];
 			lastY = item.position[1];
 		} else {
-			/* 上一行字号 × 1.6（1.2 行高 + 0.4 间隔）就是下一行的基线 */
-			lastY = lastY + cfg.sizes[i - 1] * 1.6;
+			/* 整批同一个字号：字号 × 1.1（PS 默认行距倍数）就是下一行的基线 */
+			lastY = lastY + cfg.size * 1.1;
 			item.position = [startX, lastY];
 		}
 		report.ok += 1;
@@ -617,7 +617,7 @@ function mm_text_doCreateAbsolute() {
  * 建文字层的**唯一入口**（批量文字新建 / OCR 共用）。
  *
  * 两种入参形状，判别位 `mode`（缺省 = 纵向堆叠）：
- *   `{ lines, sizes, font: { hjm }, align }`
+ *   `{ lines, size, font: { hjm }, align }`
  *   `{ mode: "absolute", master, font, groups: [{ name, layers: [{ name, content, left, top, size }] }] }`
  * → `{ ok, fontMissing }`，整次一条历史（撤销一步全撤）。
  */

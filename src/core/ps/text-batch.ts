@@ -32,12 +32,13 @@ export interface TextPatch {
   text: string;
 }
 
-/** 新建一层的入参；`sizes` 由 `domain/text-batch.createSizes` 算好，jsx 不再算第二份公式 */
+/** 新建一层的入参；`size` 由 `domain/text-batch.createSize` 算好，jsx 不再算第二份公式 */
 export interface TextCreateConfig {
   /** 缺省 = 纵向堆叠（写不写都行）；`'absolute'` 是另一支，见 `OcrCreateConfig` */
   mode?: 'stack';
   lines: string[];
-  sizes: number[];
+  /** 每层都用这一个字号（整批统一），不是一个序列 */
+  size: number;
   /* 只有 `hjm`：jsx 的 `mm_text_newLayer` 只读这一个（`cfg.font && cfg.font.hjm`），
      另两个字段从没有消费者 —— 同一件事不留两种形状 */
   font: { hjm: string };

@@ -33,7 +33,7 @@ const TABS: readonly { value: Tab; label: string }[] = [
 ];
 
 interface TextBatchDialogProps {
-  /** 新建时的首行字号：字体面板的层级第 1 档 */
+  /** 新建时每层的字号：字体面板的层级第 1 档 */
   baseSize: number;
   onClose: () => void;
 }

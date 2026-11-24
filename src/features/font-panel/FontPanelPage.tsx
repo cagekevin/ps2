@@ -288,7 +288,7 @@ export default function FontPanelPage() {
         />
       ) : null}
 
-      {/* 批量文字：首行字号取层级第 1 档（新建排版用），弹窗自己读、自己写 */}
+      {/* 批量文字：新建每层的字号取层级第 1 档，弹窗自己读、自己写 */}
       {batchOpen ? (
         <TextBatchDialog
           baseSize={page.settings.ztHierarych[0] ?? 92}
