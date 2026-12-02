@@ -1093,7 +1093,7 @@ function mm_diag_vendor() {
  * 为什么在 jsx 里建目录而不是前端 `fs.mkdirSync`：`path` 为空时基目录只有 PS 知道，
  * 两处各建一次 = 两种失败表现。
  */
-function mm_doc_exportPath(pathType, relativeDir, baseDir) {
+function mm_doc_exportPath(pathType, relativeDir, baseDir, useDocName) {
 	return mm_safe("mm_doc_exportPath", function () {
 		var fixedBase = String(baseDir == null ? "" : baseDir);
 		var base;
@@ -1123,6 +1123,17 @@ function mm_doc_exportPath(pathType, relativeDir, baseDir) {
 
 		/* 逐级建：`Folder.create()` 只建一级，`1200/PNG` 两级都得建 */
 		var parts = String(relativeDir == null ? "" : relativeDir).split("/");
+		/*
+		 * 勾选「用当前工程名作子目录名」：文档名只有 PS 知道，前端拿不到，故在 jsx 侧插入。
+		 * 去扩展名 + 剥路径分隔符（文档名理论上不含，但防一遍总能挡住异常名拼出多级路径）。
+		 */
+		if (useDocName === true && app.documents.length) {
+			var docName = String(app.activeDocument.name);
+			var dot = docName.lastIndexOf(".");
+			if (dot > 0) docName = docName.substring(0, dot);
+			docName = docName.split(String.fromCharCode(92)).join("").split("/").join("").split(":").join("");
+			if (docName) parts.unshift(docName);
+		}
 		var cursor = base;
 		for (var i = 0; i < parts.length; i += 1) {
 			if (!parts[i]) continue;

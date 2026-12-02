@@ -254,40 +254,21 @@ export function ExportPanel() {
         </div>
       </div>
 
-      {/* 命名：label + [名称输入框 / 图层名·自动编号]（同上是两列） */}
-      <div className="mm-common__form-row">
-        <span className="mm-common__form-label">{'命名'}</span>
-        <div className="mm-u-col mm-common__form-body">
-          <TextField
-            title={'命名'}
-            placeholder={'重命名'}
-            value={flag(config.layerName) ? layerName : draft.name}
-            onChange={(next) => setField('name', next)}
-            onSubmit={(value) => write('name', value.trim())}
-            onBlur={() => commit('name', (value) => value.trim(), (value) => write('name', value))}
-          />
-          <div className="mm-u-row">
-            <CheckBox
-              label={'图层名'}
-              title={'使用当前图层名字'}
-              checked={flag(config.layerName)}
-              onChange={(value) => write('layerName', value)}
-            />
-            <CheckBox
-              label={'自动编号'}
-              title={'不覆盖原图，使用数字编号命名。不支持多个切片哦'}
-              checked={flag(config.isNumber)}
-              onChange={(value) => write('isNumber', value)}
-            />
-          </div>
-        </div>
-      </div>
-
       <div className="mm-divider" />
 
-      {/* 两个保存方式是**同一块**：包起来按「组内」4 排，
+      {/* 这 4 个是一组（子目录名来源 + 保存方式），包起来按「组内」4 排，
           不包的话会各占一块、被面板的块间距拉开（2026-11-02） */}
       <div className="mm-u-col mm-common__stack">
+        <CheckBox
+          label={'用当前工程名作子目录名'}
+          checked={flag(config.subdirFromDoc)}
+          onChange={(value) => write('subdirFromDoc', value)}
+        />
+        <CheckBox
+          label={'保存后自动打开所在目录'}
+          checked={flag(config.autoOpenFolder)}
+          onChange={(value) => write('autoOpenFolder', value)}
+        />
         <RadioButton
           name="common-save-type"
           label={'使用导出Web方式(可以切片)'}
@@ -304,6 +285,40 @@ export function ExportPanel() {
       </div>
 
       <div className="mm-divider" />
+
+      {/* 命名抽屉：开合走 cyShowName + setOption 落盘，与压缩 / 所在目录两块同构 */}
+      <IconPanelGroup
+        openId={flag(options.cyShowName) ? 'name' : ''}
+        onOpenChange={(next) =>
+          void run(() => setOption('cyShowName', next === 'name'), { spin: false })
+        }
+      >
+        <IconPanel id="name" title={'命名'} trigger={sectionTrigger('命名')} panel={<>
+        <TextField
+          title={'命名'}
+          placeholder={'重命名'}
+          value={flag(config.layerName) ? layerName : draft.name}
+          onChange={(next) => setField('name', next)}
+          onSubmit={(value) => write('name', value.trim())}
+          onBlur={() => commit('name', (value) => value.trim(), (value) => write('name', value))}
+        />
+        <div className="mm-u-row">
+          <CheckBox
+            label={'图层名'}
+            title={'使用当前图层名字'}
+            checked={flag(config.layerName)}
+            onChange={(value) => write('layerName', value)}
+          />
+          <CheckBox
+            label={'自动编号'}
+            title={'不覆盖原图，使用数字编号命名。不支持多个切片哦'}
+            checked={flag(config.isNumber)}
+            onChange={(value) => write('isNumber', value)}
+          />
+        </div>
+        </>}
+        />
+      </IconPanelGroup>
 
       <IconPanelGroup
         exclusive={false}
@@ -371,11 +386,6 @@ export function ExportPanel() {
             打开所在目录
           </Button>
         </div>
-        <CheckBox
-          label={'保存后自动打开所在目录'}
-          checked={flag(config.autoOpenFolder)}
-          onChange={(value) => write('autoOpenFolder', value)}
-        />
         </>}
         />
       </IconPanelGroup>

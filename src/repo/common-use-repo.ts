@@ -3,12 +3,12 @@
  *
  * 文件全在 `legacy` 根（`%APPDATA%\SheJiZhuLi`，官方数据目录，不新开目录）：
  *   sj_commonFunction.json  根是**裸数组**（14 项），缺 id 的项跳过并记账（不再整份拒绝）
- *   sj_set.json             只读写 17 个 `cy*` 键，其余键（含别的页面的）原样保留
+ *   sj_set.json             只读写 18 个 `cy*` 键（含自加的 cyShowName），其余键原样保留
  *
  * 缺失策略不一样，别对调：
  *   sj_commonFunction.json —— 缺失 = 首次运行，**读链路按种子给值但不写盘**；
  *                             第一次改才走 `updateOrCreateJsonFile` 的显式创建（不产生 `.bak`）
- *   sj_set.json            —— 缺失 = 没有设置过，读回「17 键全 undefined」；写时创建
+ *   sj_set.json            —— 缺失 = 没有设置过，读回「18 键全 undefined」；写时创建
  *
  * 坏 JSON / 结构不符一律 `CORRUPT`，**不回落种子**——回落会把用户自定义的按钮
  * 静默洗成官方 14 项，等于清空数据。
@@ -109,7 +109,7 @@ export function updateCommonUseFile(
   });
 }
 
-/* ---------------- sj_set.json（只认 17 个键） ---------------- */
+/* ---------------- sj_set.json（只认 18 个键） ---------------- */
 /* 顶层解码走 `settings-object.decodeSettingsObject`（唯一入口，别在本文件再写一份） */
 
 /** 解码 + 投影合成一步：调用方只拿最终形状 */
@@ -119,7 +119,7 @@ function decodeCommonUseOptions(raw: unknown): Result<CommonUseOptions> {
   return ok(pickCommonUseOptions(object.value));
 }
 
-/** 读 17 个键；文件或键缺失都按「没设置过」返回，坏文件仍报错 */
+/** 读 18 个键；文件或键缺失都按「没设置过」返回，坏文件仍报错 */
 export function readCommonUseOptions(): Result<CommonUseOptions> {
   return readOrEmpty(
     readJsonFile(SETTINGS_FILE, ROOT, '常用页设置', decodeCommonUseOptions),
@@ -128,10 +128,9 @@ export function readCommonUseOptions(): Result<CommonUseOptions> {
 }
 
 /**
- * 写 17 个键中的一部分。
+ * 写 18 个键中的一部分。
  *
- * 顶层键必须命中白名单：这条不只是防手误——`sj_set.json` 是全客户端共用的设置文件，
- * 放一个不认识的键进去，官方读配置时可能整份判坏。
+ * 顶层键必须命中白名单：防止把无关键误写进 `sj_set.json`，未知键只投影时忽略。
  */
 export function updateCommonUseOptions(patch: Record<string, unknown>): Promise<Result<void>> {
   const keys = Object.keys(patch);

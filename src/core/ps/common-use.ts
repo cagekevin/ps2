@@ -76,7 +76,7 @@ export function swapWireframeFill(): Promise<Result<void>> {
  *
  * `gap` 是**字符串**：原版把输入框的原文（可能带单位，如 `10px`）直接传下去，
  * 单位补全在前端做（`ft.b`）。我方不补单位——`appUnit` 属设置页的键，
- * 本页 repo 只读 17 个 `cy*` 键，为此多开一个键会把 17 键契约撕开。
+ * 本页 repo 只读 18 个 `cy*` 键（`cyShowName` 是命名抽屉开合），不为 `appUnit` 再开键。
  * `sortMode` `1` 按图层 / `2` 按坐标。
  *
  * 注意与 `core/ps/text.distributeByPitch` 的区别：那个是文本属性面板的
@@ -266,13 +266,15 @@ export function exportPsdImage(file: string, config: Record<string, unknown>): P
  * `domain/common-use-options.exportRelativeDirOf`。
  * `baseDir` 只有批量导出 PSD 会传（每份落到它自己所在的目录）；空则按 `pathType`
  * （1 桌面 / 其余当前文档目录）。文档没保存时 jsx 回 `unsaved`，`exportPathRaw` 折成官方那句。
+ * `useDocName` 为真时 jsx 把当前文档名（去扩展名）插进子目录最前，前端拿不到文档名只能由 jsx 取。
  */
 export function docExportPath(
   pathType: number,
   relativeDir: string,
-  baseDir: string
+  baseDir: string,
+  useDocName = false
 ): Promise<Result<string>> {
-  return callCapability(CAP.docExportPath, [pathType, relativeDir, baseDir]);
+  return callCapability(CAP.docExportPath, [pathType, relativeDir, baseDir, useDocName]);
 }
 
 /* ---------------- v2：事件驱动（2 个函数 / 3 条 jsx） ---------------- */

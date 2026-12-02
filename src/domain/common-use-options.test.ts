@@ -15,12 +15,13 @@ import {
 } from './common-use-options';
 
 describe('COMMON_USE_SETTING_KEYS', () => {
-  it('正好 17 个，且没有重复', () => {
-    expect(COMMON_USE_SETTING_KEYS).toHaveLength(17);
-    expect(new Set(COMMON_USE_SETTING_KEYS).size).toBe(17);
+  it('正好 18 个，且没有重复', () => {
+    expect(COMMON_USE_SETTING_KEYS).toHaveLength(18);
+    expect(new Set(COMMON_USE_SETTING_KEYS).size).toBe(18);
   });
 
-  it('白名单判定只认这 17 个', () => {
+  it('白名单判定只认这 18 个', () => {
+    expect(isCommonUseSettingKey('cyShowName')).toBe(true);
     expect(isCommonUseSettingKey('cyShowZoom')).toBe(true);
     expect(isCommonUseSettingKey('cyNotExist')).toBe(false);
     expect(isCommonUseSettingKey('ztHierarych')).toBe(false);
@@ -28,9 +29,9 @@ describe('COMMON_USE_SETTING_KEYS', () => {
 });
 
 describe('pickCommonUseOptions', () => {
-  it('缺键给 undefined（不是 false），17 个键都在', () => {
+  it('缺键给 undefined（不是 false），18 个键都在', () => {
     const options = pickCommonUseOptions({ cyShowZoom: true });
-    expect(Object.keys(options)).toHaveLength(17);
+    expect(Object.keys(options)).toHaveLength(18);
     expect(options.cyShowZoom).toBe(true);
     expect(options.cyShowTransformation).toBeUndefined();
   });
@@ -38,7 +39,7 @@ describe('pickCommonUseOptions', () => {
   it('不在白名单的键不会被带进来', () => {
     const options = pickCommonUseOptions({ ztHierarych: [6, 5, 4], cyShowBatch: false });
     expect(options.cyShowBatch).toBe(false);
-    expect(Object.keys(options)).toHaveLength(17);
+    expect(Object.keys(options)).toHaveLength(18);
   });
 
   it('嵌套对象原样取（不解释 cyExport 的形状）', () => {
@@ -112,8 +113,8 @@ describe('optionPatchOf', () => {
   });
 });
 
-describe('官方默认值（唯一出处）', () => {
-  it('booleanOptionOf：文件是布尔就用文件，缺键用官方默认', () => {
+describe('默认值（唯一出处）', () => {
+  it('booleanOptionOf：文件是布尔就用文件，缺键用默认值表', () => {
     const empty = pickCommonUseOptions({});
     expect(booleanOptionOf(empty, 'cyShowZoom')).toBe(true);
     expect(booleanOptionOf(empty, 'cyDragInAutoEmbed')).toBe(false);
@@ -129,11 +130,11 @@ describe('官方默认值（唯一出处）', () => {
     expect(linkObjectOf(pickCommonUseOptions({}))).toBe(-1);
   });
 
-  it('exportConfigOf：官方默认 + 文件值逐键合并，缺 compress 也补齐', () => {
+  it('exportConfigOf：默认值 + 文件值逐键合并，缺 compress 也补齐', () => {
     const config = exportConfigOf(pickCommonUseOptions({ cyExport: { ext: 'PNG', compress: { width: '800' } } }));
 
     expect(config.ext).toBe('PNG');
-    expect(config.quality).toBe(100); // 官方默认
+    expect(config.quality).toBe(100); // 默认值
     expect(config.pathType).toBe(2);
     expect(config.compress).toEqual({ width: '800', height: '', watermark: '', exportOriginalGraph: false });
     /* 不认识的子键必须留着：整块交给 jsx，洗掉就等于改用户配置 */
@@ -181,7 +182,7 @@ describe('官方默认值（唯一出处）', () => {
   });
 
   it('missingOptionKeys：缺键与「用户选了默认值」必须能分开', () => {
-    expect(missingOptionKeys(pickCommonUseOptions({}))).toHaveLength(17);
-    expect(missingOptionKeys(pickCommonUseOptions({ cyShowZoom: false }))).toHaveLength(16);
+    expect(missingOptionKeys(pickCommonUseOptions({}))).toHaveLength(18);
+    expect(missingOptionKeys(pickCommonUseOptions({ cyShowZoom: false }))).toHaveLength(17);
   });
 });

@@ -205,7 +205,8 @@ async function withExportSubdir(
   const resolved = await docExportPath(
     Number(config.pathType ?? 2),
     exportRelativeDirOf(subdir.value, config.ext),
-    baseDir
+    baseDir,
+    config.subdirFromDoc === true
   );
   if (resolved.status === 'error') return resolved;
 
@@ -527,11 +528,10 @@ export function resetAll(): Promise<Result<void>> {
 }
 
 /**
- * 改一个设置项：`path` 只允许 `<17 键>` / `<键>.<一级子键>` / `cyExport.compress.<4 键>`
+ * 改一个设置项：`path` 只允许 `<18 键>` / `<键>.<一级子键>` / `cyExport.compress.<4 键>`
  * （白名单与拼装都在 `domain/common-use-options.optionPatchOf`，本函数只管落盘与重读）。
  *
- * 不在白名单返回 `VALIDATION`，**不往 `sj_set.json` 写未知键**——
- * 那是全客户端共用的设置文件，塞错键可能让官方读配置时整份判坏。
+ * 不在白名单返回 `VALIDATION`，**不往 `sj_set.json` 写未知键**。
  */
 export async function setOption(path: string, value: unknown): Promise<Result<void>> {
   const patch = optionPatchOf(path, value);
